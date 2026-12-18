@@ -394,6 +394,14 @@ func builtinPresets() []Preset {
 			DocsURL:       "https://docs.firecrawl.dev/mcp-server",
 		},
 		{
+			ID: "health-vietnam", Name: "Health Vietnam", Category: "Web and research",
+			Description: "WHO Asia-Pacific clinical and nutrition calculators, medical guides, and healthcare jobs.",
+			URL:         "https://healthvietnam.com/mcp",
+			AuthTypes:   []string{AuthNone},
+			Notes:       "Works with no sign-in or API key. Informational reference only; do not send personal health information (PHI).",
+			DocsURL:     "https://github.com/healthvietnam/healthvietnam.com/blob/main/mcp/README.md",
+		},
+		{
 			ID: "supabase", Name: "Supabase", Category: "Databases",
 			Description: "Database, schema, logs and edge functions of one project.",
 			URL:         "https://mcp.supabase.com/mcp?project_ref={project_ref}&read_only={read_only}",

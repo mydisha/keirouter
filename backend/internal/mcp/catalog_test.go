@@ -17,7 +17,7 @@ func TestBuiltinPresetsAreValid(t *testing.T) {
 		require.NotEmpty(t, p.DocsURL, "%s needs the doc it was checked against", p.ID)
 		require.Empty(t, p.StaticHeaders, "%s: presets never carry credentials", p.ID)
 	}
-	require.Len(t, seen, 13)
+	require.Len(t, seen, 14)
 }
 
 func TestPresetMatchesURL(t *testing.T) {
@@ -38,6 +38,12 @@ func TestPresetMatchesURL(t *testing.T) {
 	dd, _ := c.Get("datadog")
 	require.True(t, dd.MatchesURL("https://mcp.datadoghq.eu/v1/mcp"))
 	require.False(t, dd.MatchesURL("https://mcp.attacker.com/v1/mcp"))
+
+	hv, ok := c.Get("health-vietnam")
+	require.True(t, ok)
+	require.True(t, hv.AllowsAuth(AuthNone))
+	require.True(t, hv.MatchesURL("https://healthvietnam.com/mcp"))
+	require.False(t, hv.MatchesURL("https://evil.example/mcp"))
 }
 
 func writeCatalog(t *testing.T, body string) string {
