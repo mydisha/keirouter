@@ -475,6 +475,7 @@ var providerModels = map[string][]ModelSpec{
 	"brave-search": {k("brave-search", "Brave Search", core.ServiceSearch)},
 	"serper":       {k("serper-search", "Serper Search", core.ServiceSearch)},
 	"exa":          {k("exa-search", "Exa Search", core.ServiceSearch), k("exa-contents", "Exa Contents", core.ServiceFetch)},
+	"keenable":     {k("keenable-search", "Keenable Search", core.ServiceSearch)},
 	"searxng":      {k("searxng-search", "SearXNG Search", core.ServiceSearch)},
 	"firecrawl":    {k("firecrawl-scrape", "Firecrawl Scrape", core.ServiceFetch)},
 	"jina-reader":  {k("jina-reader", "Jina Reader", core.ServiceFetch)},
