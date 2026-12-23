@@ -330,6 +330,64 @@ func (s *Server) handleWebFetch(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// ---- System One -------------------------------------------------------------
+
+// handleSystemOne follows TypeSafe's POST /v1/systemone contract, so its SDKs
+// work against KeiRouter by changing the base URL. Text only for now.
+func (s *Server) handleSystemOne(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		core.SystemOneRequest
+		Assets json.RawMessage `json:"assets"`
+	}
+	if !s.readJSON(w, r, &body) {
+		return
+	}
+	if err := validateSystemOne(&body.SystemOneRequest, body.Assets); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	opts, err := s.mediaOptions(r, body.Model)
+	if err != nil {
+		s.writeMediaError(w, err)
+		return
+	}
+	req := body.SystemOneRequest
+	req.Model = modelTail(opts.Targets)
+	resp, provider, perr := s.pipeline.SystemOne(r.Context(), &req, opts)
+	if perr != nil {
+		s.traceOf(r).complete(outcome{provider: provider, model: req.Model, err: perr})
+		s.writeMediaError(w, perr)
+		return
+	}
+	s.traceOf(r).complete(outcome{provider: provider, model: req.Model, tokens: resp.InputTokens + resp.OutputTokens})
+	w.Header().Set("X-KeiRouter-Provider", provider)
+	writeJSON(w, http.StatusOK, resp.Body)
+}
+
+func validateSystemOne(req *core.SystemOneRequest, assets json.RawMessage) error {
+	if req.Model == "" {
+		return errBadModel("model is required")
+	}
+	if len(req.State) == 0 || string(req.State) == "null" {
+		return errBadModel("state is required")
+	}
+	var questions map[string]struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(req.Questions, &questions); err != nil || len(questions) == 0 {
+		return errBadModel("questions must be a non-empty object")
+	}
+	if len(assets) > 0 && string(assets) != "null" {
+		return errBadModel("assets are not supported yet")
+	}
+	for _, q := range questions {
+		if q.Type == "box" {
+			return errBadModel("box questions are not supported yet")
+		}
+	}
+	return nil
+}
+
 // ---- Video generation -------------------------------------------------------
 
 // handleVideoGeneration submits an asynchronous video-generation job. Unknown

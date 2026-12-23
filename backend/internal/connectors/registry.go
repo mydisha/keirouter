@@ -105,6 +105,8 @@ func DefaultRegistry() *Registry {
 		switch {
 		// Provider-id overrides: providers that share a dialect but need a
 		// dedicated transport (special headers, token exchange, request shaping).
+		case p.ID == "typesafe":
+			conns = append(conns, NewTypeSafe(p.ID, p.BaseURL))
 		case p.ID == "github":
 			conns = append(conns, NewGitHubCopilot(p.ID, p.BaseURL))
 		case p.ID == "qwen":

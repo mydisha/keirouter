@@ -119,6 +119,12 @@ type FetchConnector interface {
 	Fetch(ctx context.Context, req *FetchRequest, creds Credentials) (*FetchResponse, error)
 }
 
+// SystemOneConnector is implemented by providers that serve System One
+// decision models.
+type SystemOneConnector interface {
+	SystemOne(ctx context.Context, req *SystemOneRequest, creds Credentials) (*SystemOneResponse, error)
+}
+
 // VideoConnector is implemented by providers that generate video. Generation
 // is asynchronous: GenerateVideo submits the job and returns a request id plus
 // status, and PollVideo checks progress until the output url(s) are ready. The

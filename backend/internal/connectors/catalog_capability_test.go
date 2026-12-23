@@ -28,6 +28,8 @@ func servesKind(conn core.Connector, kind core.ServiceKind) bool {
 		_, ok = conn.(core.SearchConnector)
 	case core.ServiceFetch:
 		_, ok = conn.(core.FetchConnector)
+	case core.ServiceSystemOne:
+		_, ok = conn.(core.SystemOneConnector)
 	}
 	return ok
 }

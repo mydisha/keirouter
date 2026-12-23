@@ -1,5 +1,7 @@
 package core
 
+import "encoding/json"
+
 // This file defines the canonical request/response types for the non-chat
 // service kinds: image generation, speech-to-text, text-to-speech, web search,
 // and web fetch. Each maps to an OpenAI-style endpoint at the gateway edge and
@@ -193,4 +195,22 @@ type FetchResponse struct {
 	Title   string `json:"title,omitempty"`
 	Content string `json:"content"`
 	Format  string `json:"format,omitempty"`
+}
+
+// ---- System One -------------------------------------------------------------
+
+// SystemOneRequest asks typed questions about a state. State and Questions are
+// forwarded untouched, so new upstream question types need no change here.
+type SystemOneRequest struct {
+	Model     string          `json:"model"`
+	State     json.RawMessage `json:"state"`
+	Questions json.RawMessage `json:"questions"`
+}
+
+// SystemOneResponse keeps the upstream body verbatim; the token counts are
+// parsed out of it for usage accounting.
+type SystemOneResponse struct {
+	Body         json.RawMessage
+	InputTokens  int
+	OutputTokens int
 }

@@ -421,6 +421,9 @@ var providerModels = map[string][]ModelSpec{
 	"openrouter": {
 		k("openai/gpt-4o", "GPT-4o (Vision)", core.ServiceImageToText),
 		k("anthropic/claude-opus-4.5", "Claude Opus 4.5 (Vision)", core.ServiceImageToText),
+		k("~typesafe/jev-latest", "Jev (latest)", core.ServiceSystemOne),
+		k("typesafe/jev-1.16", "Jev 1.16", core.ServiceSystemOne),
+		k("typesafe/jev-1.14", "Jev 1.14", core.ServiceSystemOne),
 	},
 	"vertex": {
 		k("gemini-2.5-pro", "Gemini 2.5 Pro (Vision)", core.ServiceImageToText),
@@ -468,6 +471,10 @@ var providerModels = map[string][]ModelSpec{
 	"jina-ai": {
 		emb("jina-embeddings-v3", "Jina Embeddings v3", 1024),
 		emb("jina-embeddings-v2-base-code", "Jina Embeddings v2 Base Code", 768),
+	},
+	"typesafe": {
+		k("jev-latest", "Jev (latest)", core.ServiceSystemOne), k("jev-preview", "Jev (preview)", core.ServiceSystemOne),
+		k("jev-1.16.0", "Jev 1.16", core.ServiceSystemOne), k("jev-1.14.0", "Jev 1.14", core.ServiceSystemOne),
 	},
 	// Search/fetch providers expose a single synthetic model id named after the
 	// service, so clients can target them by name (provider/web-search).

@@ -30,6 +30,7 @@ func (s *Server) mountPlayground(r chi.Router, limit func(http.Handler) http.Han
 			r.Use(limit)
 			r.Use(s.playgroundAuth)
 			r.Post("/chat/completions", s.handleOpenAIChat)
+			r.Post("/systemone", s.handleSystemOne)
 		})
 	})
 }
