@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AudioLines, Boxes, ChevronRight, Globe, Image, Mic, PlugZap, Search, X, type LucideIcon } from "lucide-react";
+import { AudioLines, Boxes, ChevronRight, Globe, Image, Mic, PlugZap, Search, Split, X, type LucideIcon } from "lucide-react";
 import { api, type Account, type Provider } from "../lib/api";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "../components/Layout";
@@ -18,6 +18,7 @@ const mediaKinds: { id: string; label: string; description: string; icon: Lucide
   { id: "stt", label: "Speech-to-text", description: "Audio transcription providers.", icon: Mic },
   { id: "search", label: "Web search", description: "Web search API providers.", icon: Search },
   { id: "fetch", label: "Web fetch", description: "Web page content extraction.", icon: Globe },
+  { id: "system_one", label: "System One", description: "Typed decision models with probabilities.", icon: Split },
 ];
 const kindIcons: Record<string, LucideIcon> = Object.fromEntries(mediaKinds.map((k) => [k.id, k.icon]));
 
@@ -28,6 +29,7 @@ const kindLabels: Record<string, string> = {
   stt: "STT",
   search: "Search",
   fetch: "Fetch",
+  system_one: "System One",
 };
 
 function capabilityList(p: Provider): string {
@@ -124,7 +126,7 @@ export function MediaProvidersPage() {
 
   return (
     <>
-      <PageHeader title="Media providers" description="Embeddings, image, speech and web providers." />
+      <PageHeader title="Media providers" description="Embeddings, image, speech, web and System One providers." />
 
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
         <div

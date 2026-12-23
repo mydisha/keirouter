@@ -28,6 +28,8 @@ const (
 	// ServiceImageToText answers questions about / describes an input image
 	// (image understanding / vision).
 	ServiceImageToText ServiceKind = "image_to_text"
+	// ServiceSystemOne answers typed questions about a state with probabilities.
+	ServiceSystemOne ServiceKind = "system_one"
 )
 
 // AllServiceKinds lists every supported service kind in a stable order.
@@ -35,7 +37,7 @@ func AllServiceKinds() []ServiceKind {
 	return []ServiceKind{
 		ServiceLLM, ServiceEmbedding, ServiceImage,
 		ServiceSTT, ServiceTTS, ServiceSearch, ServiceFetch,
-		ServiceVideo, ServiceImageToText,
+		ServiceVideo, ServiceImageToText, ServiceSystemOne,
 	}
 }
 
@@ -43,7 +45,7 @@ func AllServiceKinds() []ServiceKind {
 func ValidServiceKind(s ServiceKind) bool {
 	switch s {
 	case ServiceLLM, ServiceEmbedding, ServiceImage, ServiceSTT, ServiceTTS,
-		ServiceSearch, ServiceFetch, ServiceVideo, ServiceImageToText:
+		ServiceSearch, ServiceFetch, ServiceVideo, ServiceImageToText, ServiceSystemOne:
 		return true
 	default:
 		return false
