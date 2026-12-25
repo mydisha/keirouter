@@ -427,6 +427,51 @@ func TestRuncrateCatalogAndChat(t *testing.T) {
 	require.Equal(t, 6, resp.Usage.TotalTokens)
 }
 
+func TestTrustedRouterCatalogAndRequests(t *testing.T) {
+	spec, ok := SpecByID("trustedrouter")
+	require.True(t, ok, "catalog missing provider trustedrouter")
+	require.Equal(t, core.DialectOpenAI, spec.Dialect)
+	require.Equal(t, "https://api.trustedrouter.com/v1", spec.BaseURL)
+	require.Equal(t, "api_key", spec.AuthKind)
+	if s, ok := SpecByAlias("trustedrouter"); !ok || s.ID != "trustedrouter" {
+		t.Fatalf("alias trustedrouter should resolve to trustedrouter, got %q ok=%v", s.ID, ok)
+	}
+	require.Equal(t, "deepseek/deepseek-v4-flash", firstCatalogModel("trustedrouter"))
+	require.True(t, DefaultRegistry().Has("trustedrouter"), "registry should have a connector for trustedrouter")
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, "Bearer tr-test", r.Header.Get("Authorization"))
+		require.Equal(t, "KeiRouter", r.Header.Get("X-Title"))
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/models":
+			require.Equal(t, "text", r.URL.Query().Get("output_modalities"))
+			fmt.Fprint(w, `{"data":[{"id":"trustedrouter/auto","name":"TrustedRouter Auto","context_length":1048576},{"id":"z-ai/glm-5.4","name":"GLM 5.4"}]}`)
+		case "/chat/completions":
+			fmt.Fprint(w, `{"id":"c1","model":"z-ai/glm-5.4","choices":[{"message":{"role":"assistant","content":"hi from trustedrouter"},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":3,"total_tokens":6}}`)
+		default:
+			t.Errorf("unexpected path %s", r.URL.Path)
+		}
+	}))
+	defer srv.Close()
+	creds := core.Credentials{APIKey: "tr-test"}
+
+	c := NewOpenAICompatible("trustedrouter", srv.URL)
+	resp, err := c.Chat(context.Background(), textReq("z-ai/glm-5.4", false), creds)
+	require.NoError(t, err)
+	require.Equal(t, "hi from trustedrouter", resp.Message.TextContent())
+	require.Equal(t, 6, resp.Usage.TotalTokens)
+
+	src := &OpenAICompatibleModelSource{provider: "trustedrouter", defaultBase: srv.URL}
+	models, err := src.ListModels(context.Background(), creds)
+	require.NoError(t, err)
+	require.Len(t, models, 2)
+	require.Equal(t, "trustedrouter/auto", models[0].ID)
+
+	// Only TrustedRouter gets the title.
+	require.NotContains(t, NewOpenAICompatible("openrouter", srv.URL).headers(creds), "X-Title")
+}
+
 func TestOpenAICompatibleModelSource_ListModelsPublicNoCreds(t *testing.T) {
 	// A provider whose /models endpoint is public (e.g. sumopod) must be
 	// discoverable without credentials, so the model catalog populates before
