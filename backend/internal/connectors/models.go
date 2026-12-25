@@ -161,6 +161,17 @@ var providerModels = map[string][]ModelSpec{
 		m("zai-org/GLM-5.2", "GLM 5.2"), m("openai/gpt-oss-120b", "GPT-OSS 120B"),
 		m("meta-llama/Llama-3.3-70B-Instruct-Turbo", "Llama 3.3 70B Turbo"),
 	},
+	"trustedrouter": {
+		m("deepseek/deepseek-v4-flash", "DeepSeek V4 Flash"), m("deepseek/deepseek-v4-pro", "DeepSeek V4 Pro"),
+		m("anthropic/claude-opus-5.6", "Claude Opus 5.6"), m("anthropic/claude-sonnet-5.6", "Claude Sonnet 5.6"),
+		m("openai/gpt-6.3-astra", "GPT-6.3 Astra"), m("openai/gpt-6.2-sol", "GPT-6.2 Sol"),
+		m("google/gemini-3.8-flash", "Gemini 3.8 Flash"), m("x-ai/grok-4.7", "Grok 4.7"),
+		m("qwen/qwen4-max", "Qwen4 Max"), m("moonshotai/kimi-k3.1-pro", "Kimi K3.1 Pro"),
+		m("z-ai/glm-5.4", "GLM 5.4"), m("mistralai/mistral-large-4", "Mistral Large 4"),
+		m("meta/muse-spark-1.3", "Muse Spark 1.3"), m("minimax/minimax-m4", "MiniMax M4"),
+		emb("openai/text-embedding-3-small", "Text Embedding 3 Small", 1536),
+		emb("openai/text-embedding-3-large", "Text Embedding 3 Large", 3072),
+	},
 	"fireworks": {
 		m("accounts/fireworks/models/kimi-k3", "Kimi K3"),
 		m("accounts/fireworks/models/glm-5p3", "GLM 5.3"),
