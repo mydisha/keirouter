@@ -43,6 +43,8 @@ func TestPlayground_RequiresDashboardSession(t *testing.T) {
 	require.Equal(t, http.StatusUnauthorized, resp.StatusCode)
 	resp = h.dashboard(t, http.MethodGet, "/api/playground/models", "", false)
 	require.Equal(t, http.StatusUnauthorized, resp.StatusCode)
+	resp = h.dashboard(t, http.MethodPost, "/api/playground/systemone", `{}`, false)
+	require.Equal(t, http.StatusUnauthorized, resp.StatusCode)
 
 	// An API key is not a dashboard session.
 	req, _ := http.NewRequest(http.MethodPost, h.server.URL+"/api/playground/chat/completions", strings.NewReader(playgroundChat))
@@ -55,6 +57,10 @@ func TestPlayground_RequiresDashboardSession(t *testing.T) {
 	keys, err := h.db.APIKeys().List(context.Background(), store.DefaultTenantID)
 	require.NoError(t, err)
 	require.Len(t, keys, 1, "a rejected request creates no playground key")
+
+	// With a session no API key is needed: the request reaches validation.
+	resp = h.dashboard(t, http.MethodPost, "/api/playground/systemone", `{}`, true)
+	require.Equal(t, http.StatusBadRequest, resp.StatusCode)
 }
 
 func TestPlayground_StreamsUnderPlaygroundKey(t *testing.T) {

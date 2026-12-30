@@ -152,7 +152,7 @@ func freeTierProviders() []ProviderSpec {
 	return []ProviderSpec{
 		{ID: "openrouter", DisplayName: "OpenRouter", Alias: "openrouter", Dialect: core.DialectOpenAI,
 			BaseURL: "https://openrouter.ai/api/v1", AuthKind: "api_key",
-			ServiceKinds: llm(core.ServiceEmbedding, core.ServiceImageToText), Color: "#F97316",
+			ServiceKinds: llm(core.ServiceEmbedding, core.ServiceImageToText, core.ServiceSystemOne), Color: "#F97316",
 			Website: "https://openrouter.ai", APIKeyURL: "https://openrouter.ai/settings/keys",
 			Notice: "Free tier: 27+ free models, no credit card, 200 req/day."},
 		{ID: "nvidia", DisplayName: "NVIDIA NIM", Alias: "nvidia", Dialect: core.DialectOpenAI,
@@ -574,6 +574,10 @@ func mediaProviders() []ProviderSpec {
 		{ID: "jina-ai", DisplayName: "Jina AI", Alias: "jina", Dialect: core.DialectOpenAI,
 			BaseURL: "https://api.jina.ai/v1", AuthKind: "api_key", ServiceKinds: []core.ServiceKind{core.ServiceEmbedding},
 			Color: "#2563EB", Website: "https://jina.ai", APIKeyURL: "https://jina.ai/?sui=apikey"},
+		// System One decision models.
+		{ID: "typesafe", DisplayName: "TypeSafe", Alias: "typesafe", Dialect: core.DialectOpenAI,
+			BaseURL: "https://api.typesafe.ai/v1", AuthKind: "api_key", ServiceKinds: []core.ServiceKind{core.ServiceSystemOne},
+			Color: "#111111", Website: "https://typesafe.ai", APIKeyURL: "https://console.typesafe.ai"},
 		// Web search.
 		{ID: "tavily", DisplayName: "Tavily", Alias: "tavily", Dialect: core.DialectOpenAI,
 			BaseURL: "https://api.tavily.com", AuthKind: "api_key", ServiceKinds: []core.ServiceKind{core.ServiceSearch, core.ServiceFetch},

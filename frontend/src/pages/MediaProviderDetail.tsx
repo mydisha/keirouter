@@ -30,10 +30,12 @@ import {
   Play,
   Plug,
   Search,
+  Split,
   Trash2,
 } from "lucide-react";
 import { api, type Account, type Provider, type ProviderModel } from "../lib/api";
 import { cn } from "@/lib/utils";
+import { questionsToRows, rowsToQuestions, type QuestionRow, type QuestionType } from "../lib/systemone";
 import { ProviderLogo } from "../components/ProviderLogo";
 import { useToast } from "../components/Toast";
 import { CodeBlock } from "../components/ui/code-block";
@@ -44,7 +46,7 @@ import { Segmented } from "./settings/shared";
 import { ICONS } from "../lib/icons";
 
 type Tab = "accounts" | "models" | "playground";
-type Capability = "embedding" | "image" | "tts" | "stt" | "search" | "fetch";
+type Capability = "embedding" | "image" | "tts" | "stt" | "search" | "fetch" | "system_one";
 
 const kindMeta: Record<Capability, { label: string; short: string; icon: typeof Image }> = {
   embedding: { label: "Embeddings", short: "Embeddings", icon: Boxes },
@@ -53,6 +55,7 @@ const kindMeta: Record<Capability, { label: string; short: string; icon: typeof 
   stt: { label: "Speech-to-text", short: "Speech-to-text", icon: Mic },
   search: { label: "Web search", short: "Web search", icon: Search },
   fetch: { label: "Web fetch", short: "Web fetch", icon: Globe },
+  system_one: { label: "System One", short: "System One", icon: Split },
 };
 const CAPABILITIES = Object.keys(kindMeta) as Capability[];
 
@@ -804,7 +807,7 @@ function ModelRow({ model: m, route }: { model: ProviderModel; route: string }) 
 
 // ── Playground ──────────────────────────────────────────────────────────────
 
-type ModelOption = { id: string };
+type ModelOption = { id: string; kind?: string };
 
 function Playground({ provider, initial, models }: { provider: Provider; initial: Capability; models: ModelOption[] }) {
   // Offer every media capability this provider serves; the page's own kind
@@ -837,6 +840,7 @@ function Playground({ provider, initial, models }: { provider: Provider; initial
       {cap === "stt" && <SttPlayground key={cap} provider={provider} models={models} />}
       {cap === "search" && <SearchPlayground key={cap} provider={provider} />}
       {cap === "fetch" && <FetchPlayground key={cap} provider={provider} />}
+      {cap === "system_one" && <SystemOnePlayground key={cap} provider={provider} models={models} />}
     </div>
   );
 }
@@ -1340,5 +1344,152 @@ function FetchPlayground({ provider }: { provider: Provider }) {
     >
       <JsonBlock value={state.result} limit={3000} />
     </PlaygroundLayout>
+  );
+}
+
+// ── System One
+
+const SAMPLE_QUESTIONS = JSON.stringify(
+  {
+    billing: { type: "noul", instructions: "Is this message about billing?" },
+    tone: { type: "choice", instructions: "What is the tone of this message?", criteria: { angry: "Upset or hostile", calm: "Neutral or polite" } },
+    urgency: { type: "score", instructions: "How urgent is this message?", criteria: ["Can wait", "Needs attention this week", "Needs attention today"] },
+  },
+  null,
+  2,
+);
+
+// parseState sends objects and arrays as JSON and anything else as plain text.
+function parseState(text: string): unknown {
+  try {
+    const value: unknown = JSON.parse(text);
+    return typeof value === "object" && value !== null ? value : text;
+  } catch {
+    return text;
+  }
+}
+
+function SystemOnePlayground({ provider, models }: { provider: Provider; models: ModelOption[] }) {
+  const options = models.filter((m) => m.kind === "system_one");
+  const [picked, setPicked] = useState("");
+  const model = picked || options[0]?.id || "";
+  const [text, setText] = useState("I was charged twice this month. Please refund the extra charge.");
+  const [mode, setMode] = useState<"form" | "json">("form");
+  const [rows, setRows] = useState<QuestionRow[]>(() => questionsToRows(JSON.parse(SAMPLE_QUESTIONS))!);
+  const [questions, setQuestions] = useState(SAMPLE_QUESTIONS);
+  const [modeError, setModeError] = useState("");
+  const [state, run] = useRunner<unknown>();
+
+  const readJson = (): unknown => {
+    try {
+      return JSON.parse(questions);
+    } catch {
+      throw new Error("Questions must be valid JSON.");
+    }
+  };
+
+  // Each switch carries the questions across, and stays put if that would lose any.
+  const switchMode = (next: "form" | "json") => {
+    if (next === mode) return;
+    try {
+      if (next === "json") {
+        setQuestions(JSON.stringify(rowsToQuestions(rows), null, 2));
+      } else {
+        const parsed = questionsToRows(readJson());
+        if (!parsed) throw new Error("This JSON uses options the form can't show. Keep editing it as JSON.");
+        setRows(parsed);
+      }
+      setMode(next);
+      setModeError("");
+    } catch (e) {
+      setModeError((e as Error).message);
+    }
+  };
+
+  const submit = () =>
+    run(async () => {
+      const parsed = mode === "json" ? readJson() : rowsToQuestions(rows);
+      const resp = await fetch("/api/playground/systemone", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: `${provider.id}/${model}`, state: parseState(text), questions: parsed }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error?.message || JSON.stringify(data));
+      return data;
+    });
+
+  return (
+    <PlaygroundLayout
+      title="System One"
+      icon={Split}
+      idleHint="Typed answers and probabilities appear here as JSON."
+      state={state}
+      form={
+        <>
+          <ModelField models={options} value={model} onChange={setPicked} />
+          <FormField label="State (text or JSON)">
+            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} className={textareaClass} />
+          </FormField>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[12.5px] font-medium text-fg">Questions</p>
+            <Segmented
+              aria-label="Question editor"
+              value={mode}
+              onChange={switchMode}
+              options={[{ value: "form", label: "Form" }, { value: "json", label: "JSON" }]}
+            />
+          </div>
+          {modeError && <ErrorBanner message={modeError} />}
+          {mode === "form" ? (
+            <QuestionFields rows={rows} onChange={setRows} />
+          ) : (
+            <textarea aria-label="Questions JSON" value={questions} onChange={(e) => setQuestions(e.target.value)} rows={12} spellCheck={false} className={cn(textareaClass, "font-mono")} />
+          )}
+        </>
+      }
+      action={<RunButton onClick={submit} disabled={state.loading || !model || !text || (mode === "json" ? !questions : !rows.length)} loading={state.loading} idle="Run" busy="Running…" />}
+    >
+      <JsonBlock value={state.result} limit={4000} />
+    </PlaygroundLayout>
+  );
+}
+
+function QuestionFields({ rows, onChange }: { rows: QuestionRow[]; onChange: (rows: QuestionRow[]) => void }) {
+  const update = (index: number, patch: Partial<QuestionRow>) => onChange(rows.map((r, i) => (i === index ? { ...r, ...patch } : r)));
+  return (
+    <div className="space-y-3">
+      {rows.map((row, i) => (
+        <fieldset key={i} className="space-y-3 rounded-xl border border-line p-3">
+          <legend className="sr-only">Question {i + 1}</legend>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-end gap-2">
+            <FormField label="Name">
+              <Input value={row.id} onChange={(e) => update(i, { id: e.target.value })} placeholder="billing" className="font-mono" />
+            </FormField>
+            <FormField label="Type">
+              <Select value={row.type} onChange={(e) => update(i, { type: e.target.value as QuestionType })}>
+                <option value="noul">Yes / no (noul)</option>
+                <option value="choice">Choice</option>
+                <option value="score">Score</option>
+              </Select>
+            </FormField>
+            <Button variant="ghost" onClick={() => onChange(rows.filter((_, j) => j !== i))} aria-label={`Remove question ${i + 1}`} title="Remove question" className="min-w-9 px-2">
+              <Trash2 aria-hidden="true" />
+            </Button>
+          </div>
+          <FormField label="Instructions">
+            <Input value={row.instructions} onChange={(e) => update(i, { instructions: e.target.value })} placeholder="What should the model decide?" />
+          </FormField>
+          {row.type !== "noul" && (
+            <FormField label={row.type === "choice" ? "Options (one per line, name: description)" : "Levels (one per line, lowest first)"}>
+              <textarea value={row.criteria} onChange={(e) => update(i, { criteria: e.target.value })} rows={3} className={textareaClass} />
+            </FormField>
+          )}
+        </fieldset>
+      ))}
+      <Button variant="ghost" onClick={() => onChange([...rows, { id: `question_${rows.length + 1}`, type: "noul", instructions: "", criteria: "" }])}>
+        Add question
+      </Button>
+    </div>
   );
 }

@@ -289,6 +289,7 @@ func (s *Server) routes() chi.Router {
 				"/v1/audio/transcriptions",
 				"/v1/search",
 				"/v1/web/fetch",
+				"/v1/systemone",
 			},
 		})
 	})
@@ -346,6 +347,7 @@ func (s *Server) routes() chi.Router {
 		r.Post("/v1/audio/transcriptions", s.handleAudioTranscription)
 		r.Post("/v1/search", s.handleWebSearch)
 		r.Post("/v1/web/fetch", s.handleWebFetch)
+		r.Post("/v1/systemone", s.handleSystemOne)
 
 		// Model discovery.
 		r.Get("/v1/models", s.handleListModels)

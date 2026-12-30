@@ -117,6 +117,7 @@ export const SPRITE_IDS: ReadonlySet<string> = new Set([
     'tencent',
     'together',
     'topazlabs',
+    'typesafe',
     'upstage',
     'v0',
     'venice',

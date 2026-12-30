@@ -280,6 +280,40 @@ func (p *Pipeline) Fetch(ctx context.Context, req *core.FetchRequest, opts Media
 	return nil, "", orInternal(lastErr)
 }
 
+// SystemOne runs a System One decision request with fallback.
+func (p *Pipeline) SystemOne(ctx context.Context, req *core.SystemOneRequest, opts MediaOptions) (*core.SystemOneResponse, string, error) {
+	attempts, err := p.mediaAttempts(ctx, opts)
+	if err != nil {
+		return nil, "", err
+	}
+	release, err := p.acquireMediaLimit(ctx, opts, int64(len(req.State)+len(req.Questions)+3)/4)
+	if err != nil {
+		return nil, "", err
+	}
+	defer release(0)
+	var lastErr error
+	for _, a := range attempts {
+		conn, ok := a.Conn.(core.SystemOneConnector)
+		if !ok {
+			lastErr = unsupported(a.Target.Provider, "System One")
+			continue
+		}
+		r := *req
+		r.Model = a.Target.Model
+		resp, callErr := conn.SystemOne(core.WithProxy(ctx, a.Creds), &r, a.Creds)
+		if callErr != nil {
+			if !p.noteMediaFailure(ctx, a, callErr) {
+				return nil, "", callErr
+			}
+			lastErr = callErr
+			continue
+		}
+		p.dispatcher.NoteSuccess(ctx, a.Target.Provider, a.Account.ID, a.Target.Model)
+		return resp, a.Target.Provider, nil
+	}
+	return nil, "", orInternal(lastErr)
+}
+
 // GenerateVideo submits an asynchronous video-generation job. Unlike other
 // media kinds this does NOT fall back across attempts once a request has been
 // sent: a network error after submission may mean the job was created upstream,

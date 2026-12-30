@@ -113,6 +113,7 @@ const kindFilters = [
   { id: "tts", label: "Text-to-speech" },
   { id: "search", label: "Search" },
   { id: "fetch", label: "Fetch" },
+  { id: "system_one", label: "System One" },
 ];
 
 type CatalogGroup = "custom" | "subscription" | "api" | "free" | "media" | "retrieval";

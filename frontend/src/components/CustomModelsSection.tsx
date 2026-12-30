@@ -9,7 +9,7 @@ import { useConfirm } from "./ui/confirm-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { useToast } from "./Toast";
 
-const MODEL_KINDS = ["llm", "embedding", "image", "stt", "tts", "search", "fetch"] as const;
+const MODEL_KINDS = ["llm", "embedding", "image", "stt", "tts", "search", "fetch", "system_one"] as const;
 
 // CustomModelsSection renders a provider's user-registered models with full
 // add / edit / remove controls. It is intentionally separate from the
