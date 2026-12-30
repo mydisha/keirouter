@@ -14,7 +14,7 @@ import (
 // own wire format and auth scheme, so the connector dispatches on the provider
 // id to build the right request and parse the right response shape.
 //
-// Supported search providers: tavily, exa, serper, brave-search, searxng.
+// Supported search providers: tavily, exa, serper, brave-search, keenable, searxng.
 // Supported fetch providers:  tavily, exa, firecrawl, jina-reader.
 type WebConnector struct {
 	id          string
@@ -58,6 +58,9 @@ func (c *WebConnector) Validate(ctx context.Context, creds core.Credentials) err
 	case "exa":
 		body, _ := json.Marshal(map[string]any{"query": "ping", "numResults": 1})
 		_, err = doJSON(ctx, c.id, "validate", joinURL(c.baseURL(creds), "search"), body, map[string]string{"x-api-key": creds.APIKey})
+	case "keenable":
+		body, _ := json.Marshal(map[string]any{"query": "ping", "num_results": 1})
+		_, err = doJSON(ctx, c.id, "validate", joinURL(c.baseURL(creds), "search"), body, map[string]string{"X-API-Key": creds.APIKey})
 	case "serper":
 		body, _ := json.Marshal(map[string]any{"q": "ping", "num": 1})
 		_, err = doJSON(ctx, c.id, "validate", joinURL(c.baseURL(creds), "search"), body, map[string]string{"X-API-KEY": creds.APIKey})
@@ -107,6 +110,8 @@ func (c *WebConnector) Search(ctx context.Context, req *core.SearchRequest, cred
 		return c.searchSerper(ctx, req, creds, maxResults)
 	case "brave-search":
 		return c.searchBrave(ctx, req, creds, maxResults)
+	case "keenable":
+		return c.searchKeenable(ctx, req, creds, maxResults)
 	case "searxng":
 		return c.searchSearxng(ctx, req, creds, maxResults)
 	default:
@@ -137,6 +142,32 @@ func (c *WebConnector) searchTavily(ctx context.Context, req *core.SearchRequest
 	out := &core.SearchResponse{Query: req.Query}
 	for _, r := range parsed.Results {
 		out.Results = append(out.Results, core.SearchResult{Title: r.Title, URL: r.URL, Snippet: r.Content, Score: r.Score})
+	}
+	return out, nil
+}
+
+func (c *WebConnector) searchKeenable(ctx context.Context, req *core.SearchRequest, creds core.Credentials, maxResults int) (*core.SearchResponse, error) {
+	body, _ := json.Marshal(map[string]any{
+		"query": req.Query, "num_results": maxResults,
+	})
+	headers := map[string]string{"X-API-Key": creds.APIKey}
+	raw, err := doJSON(ctx, c.id, "", joinURL(c.baseURL(creds), "search"), body, headers)
+	if err != nil {
+		return nil, err
+	}
+	var parsed struct {
+		Results []struct {
+			Title   string `json:"title"`
+			URL     string `json:"url"`
+			Snippet string `json:"snippet"`
+		} `json:"results"`
+	}
+	if err := json.Unmarshal(raw, &parsed); err != nil {
+		return nil, parseErr(c.id, err)
+	}
+	out := &core.SearchResponse{Query: req.Query}
+	for _, r := range parsed.Results {
+		out.Results = append(out.Results, core.SearchResult{Title: r.Title, URL: r.URL, Snippet: r.Snippet})
 	}
 	return out, nil
 }

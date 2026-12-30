@@ -58,7 +58,7 @@ func (r *Registry) Providers() []string {
 // formats are provider-specific and they do not implement chat.
 var webOnlyProviders = map[string]bool{
 	"tavily": true, "exa": true, "serper": true, "brave-search": true,
-	"searxng": true, "firecrawl": true, "jina-reader": true,
+	"keenable": true, "searxng": true, "firecrawl": true, "jina-reader": true,
 }
 
 // adapterPendingProviders are listed in the catalog so they can be found, but
