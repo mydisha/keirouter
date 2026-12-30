@@ -427,6 +427,37 @@ func TestRuncrateCatalogAndChat(t *testing.T) {
 	require.Equal(t, 6, resp.Usage.TotalTokens)
 }
 
+func TestMartLLMCatalogAndChat(t *testing.T) {
+	spec, ok := SpecByID("martllm")
+	require.True(t, ok, "catalog missing provider martllm")
+	require.Equal(t, core.DialectOpenAI, spec.Dialect)
+	require.Equal(t, "https://api.martllm.com/v1", spec.BaseURL)
+	require.Equal(t, "api_key", spec.AuthKind)
+	if s, ok := SpecByAlias("martllm"); !ok || s.ID != "martllm" {
+		t.Fatalf("alias martllm should resolve to martllm, got %q ok=%v", s.ID, ok)
+	}
+
+	require.NotEmpty(t, ModelsForProvider("martllm"))
+	require.Equal(t, "deepseek/deepseek-v4.1-flash", firstCatalogModel("martllm"))
+	require.True(t, DefaultRegistry().Has("martllm"), "registry should have a connector for martllm")
+
+	// The catalog base URL already ends in /v1, so chat goes to /chat/completions
+	// under it with the key as a Bearer token.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, "/chat/completions", r.URL.Path)
+		require.Equal(t, "Bearer ull-test", r.Header.Get("Authorization"))
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"id":"c1","model":"deepseek/deepseek-v4.1-flash","choices":[{"message":{"role":"assistant","content":"hi from martllm"},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":3,"total_tokens":6}}`)
+	}))
+	defer srv.Close()
+
+	c := NewOpenAICompatible("martllm", srv.URL)
+	resp, err := c.Chat(context.Background(), textReq("deepseek/deepseek-v4.1-flash", false), core.Credentials{APIKey: "ull-test"})
+	require.NoError(t, err)
+	require.Equal(t, "hi from martllm", resp.Message.TextContent())
+	require.Equal(t, 6, resp.Usage.TotalTokens)
+}
+
 func TestOpenAICompatibleModelSource_ListModelsPublicNoCreds(t *testing.T) {
 	// A provider whose /models endpoint is public (e.g. sumopod) must be
 	// discoverable without credentials, so the model catalog populates before
