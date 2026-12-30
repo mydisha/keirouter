@@ -676,7 +676,7 @@ A dedicated, no-admin-required view at `/portal` where teammates keep an eye on 
 | **China / Asia** | DeepSeek, Alibaba (Model Studio / DashScope, Coding, Intl), Moonshot AI & Kimi, Z.AI & GLM Coding (+ China), MiniMax Coding (+ China), Volcengine Ark, Xiaomi MiMo (+ Token Plan), SiliconFlow, ModelScope, Tencent TokenHub |
 | **Fast inference** | Groq, Cerebras, SambaNova, DeepInfra, FriendliAI |
 | **Inference clouds** | Together AI, Fireworks AI, Nebius AI, Hyperbolic, Featherless, Nscale, Baseten, Nous Research, Scaleway AI, Lambda, Replicate, Hugging Face Inference Providers, OVHcloud, DigitalOcean Gradient AI, Heroku, W&B Inference, Clarifai, Crusoe Cloud, GMI Cloud, Parasail, DataRobot, Venice AI, and more |
-| **Aggregators & gateways** | OpenCode, AgentRouter, GitHub Models, Helicone AI Gateway, CometAPI, AIHubMix, Eden AI, NanoGPT, Poe |
+| **Aggregators & gateways** | OpenCode, AgentRouter, GitHub Models, Helicone AI Gateway, CometAPI, AIHubMix, Eden AI, NanoGPT, Poe, TrustedRouter |
 | **Emerging** | Blackbox AI, Chutes AI, Galadriel, Cortecs, LibertAI, Synthetic, and many more |
 | **Self-hosted** | vLLM, Ollama, LM Studio, llamafile, Docker Model Runner, Xinference, Lemonade, Text Generation WebUI, NVIDIA Triton, RAGFlow |
 | **Custom** | Any OpenAI- or Anthropic-compatible endpoint (self-hosted, proxy, etc.), with your own model registry and prices |
@@ -706,7 +706,7 @@ Exchanged tokens are cached and refreshed automatically, and every secret field 
 | **Video Generation** | xAI |
 | **Text-to-Speech** | OpenAI |
 | **Speech-to-Text** | OpenAI Whisper, Groq Whisper |
-| **Embeddings** | OpenAI, Mistral, Cohere, AWS Bedrock, Azure AI Foundry, Databricks, GigaChat, GitHub Models, Cloudflare Workers AI, Together AI, Fireworks AI, Nebius, NVIDIA NIM, OpenRouter, Voyage AI, Jina AI, Venice AI, vLLM |
+| **Embeddings** | OpenAI, Mistral, Cohere, AWS Bedrock, Azure AI Foundry, Databricks, GigaChat, GitHub Models, Cloudflare Workers AI, Together AI, Fireworks AI, Nebius, NVIDIA NIM, OpenRouter, TrustedRouter, Voyage AI, Jina AI, Venice AI, vLLM |
 | **Web Search** | Tavily, Exa, Serper, Brave Search |
 | **Web Fetch** | Tavily, Exa, Firecrawl |
 

@@ -155,6 +155,11 @@ func (c *OpenAICompatible) headers(creds core.Credentials) map[string]string {
 		return mergeHeaders(h, creds.Headers)
 	}
 
+	// TrustedRouter reads X-Title as the name of the calling app.
+	if c.id == "trustedrouter" {
+		h["X-Title"] = "KeiRouter"
+	}
+
 	switch {
 	case creds.AccessToken != "":
 		h["Authorization"] = bearer(creds.AccessToken)
@@ -464,6 +469,11 @@ func (s *OpenAICompatibleModelSource) ListModels(ctx context.Context, creds core
 		return nil, err
 	}
 	url := conn.endpointURL(creds, "models")
+	if s.provider == "trustedrouter" {
+		// The full catalog also lists image, audio and video models, which
+		// would all be reported as LLMs below.
+		url += "?output_modalities=text"
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
