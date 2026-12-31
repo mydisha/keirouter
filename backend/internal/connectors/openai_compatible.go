@@ -438,7 +438,8 @@ func strictModelsValidation(provider string) bool {
 	case "openai", "openrouter", "vercel-ai-gateway",
 		"deepseek", "groq", "mistral", "perplexity", "together",
 		"fireworks", "cerebras", "nebius", "siliconflow",
-		"hyperbolic", "chutes", "nvidia", "xiaomi-mimo", "xiaomi-tokenplan":
+		"hyperbolic", "chutes", "nvidia", "xiaomi-mimo", "xiaomi-tokenplan",
+		"aiapi-network":
 		return true
 	default:
 		return false
