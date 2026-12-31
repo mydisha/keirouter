@@ -161,6 +161,9 @@ var providerModels = map[string][]ModelSpec{
 		m("zai-org/GLM-5.2", "GLM 5.2"), m("openai/gpt-oss-120b", "GPT-OSS 120B"),
 		m("meta-llama/Llama-3.3-70B-Instruct-Turbo", "Llama 3.3 70B Turbo"),
 	},
+	"aiapi-network": {
+		m("deepseek-v4.1-flash", "DeepSeek V4.1 Flash"), m("gpt-6.1-terra", "GPT-6.1 Terra"),
+	},
 	"fireworks": {
 		m("accounts/fireworks/models/kimi-k3", "Kimi K3"),
 		m("accounts/fireworks/models/glm-5p3", "GLM 5.3"),

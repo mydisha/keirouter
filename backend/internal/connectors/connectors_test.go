@@ -427,6 +427,53 @@ func TestRuncrateCatalogAndChat(t *testing.T) {
 	require.Equal(t, 6, resp.Usage.TotalTokens)
 }
 
+func TestAIAPINetworkCatalogAndRequests(t *testing.T) {
+	spec, ok := SpecByID("aiapi-network")
+	require.True(t, ok, "catalog missing provider aiapi-network")
+	require.Equal(t, core.DialectOpenAI, spec.Dialect)
+	require.Equal(t, "https://api.aiapi.network/v1", spec.BaseURL)
+	require.Equal(t, "api_key", spec.AuthKind)
+	if s, ok := SpecByAlias("aiapi-network"); !ok || s.ID != "aiapi-network" {
+		t.Fatalf("alias aiapi-network should resolve to aiapi-network, got %q ok=%v", s.ID, ok)
+	}
+	require.Equal(t, "deepseek-v4.1-flash", firstCatalogModel("aiapi-network"))
+	require.True(t, DefaultRegistry().Has("aiapi-network"), "registry should have a connector for aiapi-network")
+
+	// /models needs a valid key, so validating a key must not send a chat request.
+	var paths []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		paths = append(paths, r.URL.Path)
+		w.Header().Set("Content-Type", "application/json")
+		if r.Header.Get("Authorization") != "Bearer aiapi_test" {
+			w.WriteHeader(http.StatusUnauthorized)
+			fmt.Fprint(w, `{"error":{"type":"authentication_error","code":"invalid_api_key","message":"Check the key."}}`)
+			return
+		}
+		if r.URL.Path == "/models" {
+			fmt.Fprint(w, `{"object":"list","data":[{"id":"deepseek-v4.1-flash"},{"id":"gpt-6.1-terra"}]}`)
+			return
+		}
+		fmt.Fprint(w, `{"id":"c1","model":"deepseek-v4.1-flash","choices":[{"message":{"role":"assistant","content":"hi"},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":3,"total_tokens":6}}`)
+	}))
+	defer srv.Close()
+
+	c := NewOpenAICompatible("aiapi-network", srv.URL)
+	creds := core.Credentials{APIKey: "aiapi_test"}
+	require.NoError(t, c.Validate(context.Background(), creds))
+	require.Error(t, c.Validate(context.Background(), core.Credentials{APIKey: "aiapi_wrong"}))
+	require.Equal(t, []string{"/models", "/models"}, paths)
+
+	models, err := (&OpenAICompatibleModelSource{provider: "aiapi-network", defaultBase: srv.URL}).ListModels(context.Background(), creds)
+	require.NoError(t, err)
+	require.Len(t, models, 2)
+
+	resp, err := c.Chat(context.Background(), textReq("deepseek-v4.1-flash", false), creds)
+	require.NoError(t, err)
+	require.Equal(t, "hi", resp.Message.TextContent())
+	require.Equal(t, 6, resp.Usage.TotalTokens)
+	require.Equal(t, "/chat/completions", paths[len(paths)-1])
+}
+
 func TestOpenAICompatibleModelSource_ListModelsPublicNoCreds(t *testing.T) {
 	// A provider whose /models endpoint is public (e.g. sumopod) must be
 	// discoverable without credentials, so the model catalog populates before
